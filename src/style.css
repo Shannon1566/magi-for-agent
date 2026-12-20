@@ -31,7 +31,7 @@ h1 {position:absolute;top:14px;left:22px;margin:0;width:142px;text-align:center;
 .node b {position:absolute;top:69px;font:700 13px sans-serif}
 .node:hover,.core:hover,.start:hover {outline:2px solid white;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference) {
-  .running {animation:blink .08s steps(1,end) infinite}
+  .running {animation:blink .1s steps(1,end) infinite}
   @keyframes blink {50% {filter:brightness(.74)}}
 }
 aside,article {cursor:default;z-index:3}
