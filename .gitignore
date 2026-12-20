@@ -33,4 +33,6 @@ __pycache__/
 /build/
 /dist/
 /coverage/
+/src-tauri/target/
+/src-tauri/gen/
 .coverage

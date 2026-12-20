@@ -1,0 +1,24 @@
+{
+  "productName": "MAGI Review",
+  "identifier": "io.github.shannon1566.magi-review",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{
+      "title": "MAGI Review", "width": 480, "height": 350,
+      "transparent": true, "decorations": false, "shadow": false,
+      "alwaysOnTop": true, "resizable": false, "center": true
+    }],
+    "security": {
+      "capabilities": [{
+        "identifier": "widget", "windows": ["main"],
+        "permissions": ["core:window:allow-start-dragging","core:window:allow-close","core:window:allow-set-size"]
+      }]
+    }
+  },
+  "bundle": {"active": false, "icon": ["icons/icon.ico"]}
+}

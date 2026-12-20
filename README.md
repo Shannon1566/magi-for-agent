@@ -1,6 +1,27 @@
-# magi-for-agent
+# MAGI Review
 
-项目处于初始化阶段，尚未发布可运行版本。
+Tauri 2 + React 桌面悬浮窗原型。界面使用模拟数据，不读取 Git 仓库，不启动 Codex 或 Pi，也不发送源码。
+
+## Windows 开发
+
+需要 Node.js 24、Rust stable MSVC、Visual Studio C++ 构建工具及 WebView2。项目的 Tauri 启动脚本会自动在当前进程的 PATH 末尾追加 Cargo 的 bin 目录，默认位置为 `$HOME\.cargo\bin`，也支持自定义 `CARGO_HOME`。
+
+```powershell
+npm ci
+npm run tauri dev
+```
+
+仅预览网页可运行 `npm run dev`。浏览器预览不支持原生置顶、关闭或拖动。
+
+## 验证界面
+
+拖动标题或黑色空白区域移动窗口。点击右上角判定框开始或取消模拟。点击中央 MAGI 或右键打开菜单，可选择场景、重置、切换标准模式（480 × 350）和迷你模式（288 × 210）或关闭窗口。点击节点查看日志，按 Esc 返回。窗口默认置顶，暂不支持鼠标穿透和托盘。
+
+检查「发现缺陷」「全部通过」「通信异常」分别显示否決、承認、通信異常。审议中的节点每 80 毫秒闪烁一次，系统开启减少动态效果时保持常亮。角色、示例问题与结果仅供界面验证。
+
+## 构建
+
+`npm run build` 检查类型并构建前端。运行 `npm run tauri build -- --debug --no-bundle` 生成可独立启动的 `src-tauri/target/debug/magi-review.exe`。重新构建前请退出正在使用该文件的窗口。
 
 ## 许可证
 
