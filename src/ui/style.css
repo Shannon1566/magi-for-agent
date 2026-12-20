@@ -88,3 +88,5 @@ hr {border:0;border-top:1px solid #278f80;margin:16px 0}
   src:url('@fontsource/noto-serif-jp/files/noto-serif-jp-102-900-normal.woff2') format('woff2');
   unicode-range:U+8B70; /* 議 */
 }
+.start:disabled {opacity:1;cursor:default}
+article {overflow:auto;overflow-wrap:anywhere}
