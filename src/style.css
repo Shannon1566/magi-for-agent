@@ -3,19 +3,35 @@ body {margin:0;display:grid;place-items:center;height:100vh;overflow:hidden}
 .preview {background:#202329}
 main {
   --amber:#ffaf36; --signal:#ffcb24;
-  position:relative;width:480px;height:350px;background:black;box-shadow:inset 0 0 0 4px var(--amber);
+  position:relative;width:480px;height:350px;background:black;overflow:hidden;
   color:var(--amber);font:500 13px 'IBM Plex Mono',sans-serif;user-select:none;cursor:move;
   zoom:min(1,calc(100vw / 480px),calc(100vh / 350px))
+}
+.screen {position:absolute;inset:0;background:black;box-shadow:inset 0 0 0 4px var(--amber)}
+.crt,.vhs {filter:url(#signal);--grain:.075;--line:.08}
+.vhs {--grain:.15;--line:.14}
+.crt::before,.vhs::before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:repeating-linear-gradient(transparent 0 2px,rgb(0 0 0 / var(--line)) 2px 3px);
+}
+.crt::after,.vhs::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url('./grain.svg');
+  opacity:var(--grain);
+  mix-blend-mode:hard-light;
 }
 button,select {cursor:pointer;color:inherit;background:black;border:1px solid;font:bold 16px sans-serif}
 :disabled {opacity:.55;cursor:default}
 .ring {position:absolute;left:128px;top:78px;width:224px;height:224px;border:2px solid;border-radius:50%}
 h1 {position:absolute;top:14px;left:22px;margin:0;width:142px;text-align:center;
-  border-block:7px double #4cb396;font:900 42px/1.08 SimSun,serif;letter-spacing:6px;
-  -webkit-text-stroke:1px;text-shadow:0 0 4px #ffa02070}
+  border-block:7px double #4cb396;font:900 39px/45px 'Panel Mincho',SimSun,serif;
+  text-shadow:0 0 3px #ffa02070}
+h1 span {display:block;transform:scaleX(1.43);letter-spacing:3px;padding-left:3px}
 .decision {left:auto;right:22px}
 .meta {position:absolute;left:28px;top:73px;line-height:15px;letter-spacing:1px}
-.meta strong {font:700 27px/32px 'Barlow Condensed'}
+.meta strong {display:block;width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:700 24px/32px 'Barlow Condensed';text-transform:uppercase;letter-spacing:0}
+.meta div {letter-spacing:0}
 .start {position:absolute;top:88px;right:25px;width:106px;height:43px;
   color:var(--signal);border:4px double;font:900 22px SimSun,serif;-webkit-text-stroke:.6px}
 .core {position:absolute;top:161px;left:193px;width:94px;border:none;padding:0;
@@ -25,7 +41,7 @@ h1 {position:absolute;top:14px;left:22px;margin:0;width:142px;text-align:center;
 .node {position:absolute;width:126px;height:126px;border:2px solid var(--amber);
   padding:0;background:var(--signal);color:black;box-shadow:0 0 0 3px black}
 .node span {display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-  height:100%;padding:7px 0 4px;font:600 19px Arial;letter-spacing:1px}
+  height:100%;padding:7px 0 4px;font:500 18px Arial;letter-spacing:.3px}
 .node strong {font:700 56px/1 Arial}
 .lower strong {order:2}
 .node b {position:absolute;top:69px;font:700 13px sans-serif}
@@ -48,3 +64,27 @@ article b {color:#ff766c}
 hr {border:0;border-top:1px solid #278f80;margin:16px 0}
 
 .lower b {top:39px}
+@font-face {
+  font-family:'Panel Mincho';
+  font-weight:900;
+  src:url('@fontsource/noto-serif-jp/files/noto-serif-jp-111-900-normal.woff2') format('woff2');
+  unicode-range:U+63D0; /* 提 */
+}
+@font-face {
+  font-family:'Panel Mincho';
+  font-weight:900;
+  src:url('@fontsource/noto-serif-jp/files/noto-serif-jp-87-900-normal.woff2') format('woff2');
+  unicode-range:U+8A34; /* 訴 */
+}
+@font-face {
+  font-family:'Panel Mincho';
+  font-weight:900;
+  src:url('@fontsource/noto-serif-jp/files/noto-serif-jp-112-900-normal.woff2') format('woff2');
+  unicode-range:U+6C7A; /* 決 */
+}
+@font-face {
+  font-family:'Panel Mincho';
+  font-weight:900;
+  src:url('@fontsource/noto-serif-jp/files/noto-serif-jp-102-900-normal.woff2') format('woff2');
+  unicode-range:U+8B70; /* 議 */
+}
