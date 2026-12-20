@@ -1,4 +1,4 @@
-import type { ReviewSnapshot, Status, Trigger } from '../contract'
+import type { ReviewSnapshot, Status } from '../contract'
 import './style.css'
 import { useEffect, useState } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
@@ -14,18 +14,16 @@ const nodes = [
 ] as const
 const labels: Record<Status, string> = { idle: '待機', running: '審議中', approved: '承認', rejected: '否決', error: '通信異常', cancelled: '中止' }
 
-export function Panel({ snapshot, controls }: { snapshot: ReviewSnapshot; controls?: Trigger['controls'] }) {
+export function Panel({ snapshot }: { snapshot: ReviewSnapshot }) {
   const { agentName, conversationId, status: global } = snapshot
-  const running = global === 'running'
   const states = nodes.map(n => snapshot.nodes[n.id].status)
   const id = conversationId?.trim() || '—'
   const shortId = id.length > 10 ? id.slice(0, 4) + '…' + id.slice(-4) : id
   const [display, setDisplay] = useState(() => localStorage.getItem('display') || 'crt')
-  const [selected, select] = useState<number | null>(null)
   const [menu, showMenu] = useState(false)
   const [mini, compact] = useState(false)
   useEffect(() => {
-    const escape = (e: KeyboardEvent) => { if(e.key==='Escape') { select(null); showMenu(false) } }
+    const escape = (e: KeyboardEvent) => { if(e.key==='Escape') { showMenu(false) } }
     window.addEventListener('keydown', escape)
     return () => window.removeEventListener('keydown', escape)
   }, [])
@@ -34,14 +32,10 @@ export function Panel({ snapshot, controls }: { snapshot: ReviewSnapshot; contro
     await win?.setSize(new LogicalSize(small ? 288 : 480, small ? 210 : 350))
     compact(small)
   }
-  const index = selected ?? 0
-  const node = nodes[index]
-  const state = states[index]
-  const detail = snapshot.nodes[node.id]
   return <main className={mini ? 'mini' : ''}
-    onContextMenu={e => { e.preventDefault(); select(null); showMenu(!menu) }}
+    onContextMenu={e => { e.preventDefault(); showMenu(!menu) }}
     onMouseDown={e => {
-      if (e.button===0 && !(e.target as Element).closest('button,article,aside')) void win?.startDragging()
+      if (e.button===0 && !menu && !(e.target as Element).closest('aside')) void win?.startDragging()
     }}>
     <svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}>
       <filter id="signal" colorInterpolationFilters="sRGB">
@@ -58,35 +52,23 @@ export function Panel({ snapshot, controls }: { snapshot: ReviewSnapshot; contro
       <div className="ring"/>
       <h1><span>提訴</span></h1><h1 className="decision"><span>決議</span></h1>
       <div className="meta">
-        <strong title={agentName}>AGENT: {agentName}</strong>
-        <div title={id} aria-label={'对话编号 ' + id}>ID: {shortId}</div>
+        <strong>AGENT: {agentName}</strong>
+        <div aria-label={'对话编号 ' + id}>ID: {shortId}</div>
       </div>
-      <button className={'start '+global} onClick={controls?.toggle} disabled={!controls} aria-live="polite"
-        title={!controls ? '监听模式' : running ? '取消模拟' : '开始模拟'}>{labels[global]}</button>
-      <button className="core" title="打开菜单 · 右键" onClick={() => showMenu(true)}>MAGI</button>
+      <output className={'verdict '+global} aria-live="polite">{labels[global]}</output>
+      <div className="core">MAGI</div>
       {nodes.map((n,i) =>
-        <button key={n.id} className={'node '+states[i]+(n.angle ? ' lower' : '')} title={snapshot.nodes[n.id].role+' · '+labels[states[i]]+' · 查看详情'}
-          onClick={async () => { if(mini) await resize(false); select(i) }}
+        <div key={n.id} className={'node '+states[i]+(n.angle ? ' lower' : '')}
           style={{ left:n.x, top:n.y, transform:`translate(-50%,-50%) rotate(${n.angle}deg)` }}>
           <span style={{transform:`rotate(${-3*n.angle}deg)`}}>
             <strong>{Number(n.id)}</strong>{n.name}
             <b>{labels[states[i]]}</b>
           </span>
-        </button>)}
+        </div>)}
     </div>
     {menu && <aside>
       <button onClick={() => showMenu(false)}>← 返回</button>
       <h2>MAGI REVIEW</h2>
-      {controls && <>
-        <select aria-label="模拟场景" disabled={running} value={controls.scenario}
-          onChange={e => controls.choose(e.target.value)}>
-          {Object.entries(controls.scenarios).map(([id,title]) => <option key={id} value={id}>{title}</option>)}
-        </select>
-        <button disabled={global==='idle'} onClick={controls.reset}>重置</button>
-        <button onClick={() => { controls.toggle(); showMenu(false) }}>
-          {running ? '取消审查' : '开始模拟'}
-        </button>
-      </>}
       <button onClick={async () => { await resize(!mini); showMenu(false) }}>{mini ? '展开' : '缩小'}</button>
       <select aria-label="画质" value={display} onChange={e => {
         setDisplay(e.target.value)
@@ -99,15 +81,5 @@ export function Panel({ snapshot, controls }: { snapshot: ReviewSnapshot; contro
       </select>
       {win && <button onClick={() => win.close()}>关闭窗口</button>}
     </aside>}
-    {selected!==null && <article className={state}>
-      <button autoFocus onClick={() => select(null)}>← 返回</button>
-      <h2>{node.id} / {node.name}　{labels[state]}</h2>
-      <p>{detail.role} · {controls ? '模拟日志' : '运行日志'}</p>
-      {state==='idle' ? '等待启动' : [...detail.logs, labels[state]].map((line,i) =>
-        <div key={i}>{String(i+1).padStart(2,'0')}　{line}</div>)}
-      <hr/>
-      {detail.title && <b>{detail.title}</b>}
-      {detail.summary && <p>{detail.summary}</p>}
-    </article>}
   </main>
 }

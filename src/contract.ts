@@ -26,12 +26,4 @@ export interface ReviewSnapshot extends AgentInfo, ConversationInfo {
 // Deliver the current snapshot on subscription and replace it on each update.
 export interface Trigger {
   subscribe(publish: (snapshot: ReviewSnapshot) => void): () => void
-  // A passive observer has no controls.
-  controls?: {
-    scenarios: Record<string, string>
-    scenario: string
-    choose(value: string): void
-    reset(): void
-    toggle(): void
-  }
 }
